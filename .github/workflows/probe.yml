@@ -1,0 +1,33 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe TWP
+        run: |
+          cat > probe.py <<'PY'
+          import json, re, urllib.request, urllib.error
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+          def get(u):
+              r = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "text/html,application/json;q=0.9,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9"})
+              try:
+                  with urllib.request.urlopen(r, timeout=25) as f:
+                      return f.status, f.read().decode("utf-8", "replace")
+              except urllib.error.HTTPError as e:
+                  return e.code, ""
+              except Exception as e:
+                  return "ERR " + type(e).__name__ + " " + str(e)[:80], ""
+          base = "https://www.twpclothing.com"
+          s, h = get(base); print("home", s, len(h))
+          s, js = get(base + "/products.json?limit=1"); print("products.json", s)
+          try:
+              p = json.loads(js)["products"][0]
+              print("sample:", p["title"], p["variants"][0]["price"], p["variants"][0].get("available"))
+              s2, j2 = get(f"{base}/products/{p['handle']}.js")
+              q = json.loads(j2); print(".js", s2, [(v["title"], v["price"]/100, v["available"]) for v in q["variants"]][:4])
+          except Exception as e:
+              print("not readable as Shopify:", type(e).__name__)
+              print("platform hints:", re.findall(r'(shopify|bigcommerce|squarespace|woocommerce|magento|demandware)', h.lower())[:3])
+          PY
+          python3 probe.py
