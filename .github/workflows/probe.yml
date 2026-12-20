@@ -1,0 +1,26 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch product page and JSON
+        run: |
+          U="https://shop-jamiehaller.com/products/the-trap-pump-in-untamed"
+          echo "--- HTML status"
+          curl -sS -o page.html -w "%{http_code} %{size_download} bytes\n" -A "Mozilla/5.0" "$U" || true
+          echo "--- JSON-LD / price hints"
+          grep -o '"price"[^,]*' page.html | head -5 || true
+          grep -o 'application/ld+json' page.html | head -1 || true
+          echo "--- Shopify .json status"
+          curl -sS -o prod.json -w "%{http_code} %{size_download} bytes\n" -A "Mozilla/5.0" "$U.json" || true
+          python3 - <<'PY'
+          import json
+          try:
+              p=json.load(open("prod.json"))["product"]
+              print("title:",p["title"])
+              for v in p["variants"]:
+                  print(v.get("title"), v.get("price"), "available" if v.get("available", None) else v.get("available"))
+          except Exception as e:
+              print("json parse failed:", e)
+          PY
