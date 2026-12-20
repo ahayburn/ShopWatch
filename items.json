@@ -1,5 +1,5 @@
 {
-  "updated": 0,
+  "updated": 1797784269231,
   "items": [
     {
       "id": "jh-trap-pump",
@@ -11,8 +11,21 @@
       "tags": [],
       "currentPrice": null,
       "inStock": null,
-      "lastChecked": null,
-      "proposal": null,
+      "lastChecked": 1797784269231,
+      "proposal": {
+        "price": 940,
+        "inStock": false,
+        "note": "First check: $940, sold out in all sizes (page copy may be a few hours old).",
+        "tags": [
+          "pump",
+          "heels",
+          "jamie haller",
+          "untamed",
+          "designer",
+          "high heel"
+        ],
+        "at": 1797784269231
+      },
       "alertedPrice": null,
       "createdAt": 1781000000000
     }
