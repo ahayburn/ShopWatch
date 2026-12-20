@@ -1,0 +1,47 @@
+name: check
+on:
+  schedule:
+    - cron: "7 17,22,3 * * *"   # 9:07am, 2:07pm, 7:07pm Pacific (winter)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Self-test on tests/items.test.json (no commit)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: shopwatch-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test
+        if: ${{ inputs.test }}
+        run: |
+          cp tests/items.test.json /tmp/t.json
+          export SW_ITEMS=/tmp/t.json SW_OBS=/tmp/o.json SW_DEALS=/tmp/d.json
+          python3 check.py fetch
+          python3 check.py apply
+          python3 - <<'PY'
+          import json
+          for it in json.load(open("/tmp/t.json"))["items"]:
+              print(it["id"], "| checker:", it.get("checker"), "| proposal:", json.dumps(it.get("proposal")), "| alerted:", it.get("alertedPrice"))
+          PY
+      - name: Check the real list
+        if: ${{ !inputs.test }}
+        run: |
+          python3 check.py fetch
+          git config user.name "ShopWatch checker"
+          git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 check.py apply
+            git add items.json
+            git commit -qm "Deal check $(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M %Z') (github)" || { echo "nothing to commit"; exit 0; }
+            git push -q origin HEAD:main && { echo pushed; exit 0; }
+            echo "push rejected, retrying"
+          done
+          exit 1
