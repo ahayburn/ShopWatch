@@ -1,5 +1,5 @@
 {
-  "updated": 1797784269231,
+  "updated": 1797791090774,
   "items": [
     {
       "id": "jh-trap-pump",
@@ -11,11 +11,11 @@
       "tags": [],
       "currentPrice": null,
       "inStock": null,
-      "lastChecked": 1797784269231,
+      "lastChecked": 1797791090774,
       "proposal": {
         "price": 940,
         "inStock": false,
-        "note": "First check: $940, sold out in all sizes (page copy may be a few hours old).",
+        "note": "First check: $940, sold out in all sizes (page copy from about 01:05 UTC today).",
         "tags": [
           "pump",
           "heels",
@@ -24,7 +24,7 @@
           "designer",
           "high heel"
         ],
-        "at": 1797784269231
+        "at": 1797791090774
       },
       "alertedPrice": null,
       "createdAt": 1781000000000
