@@ -79,7 +79,8 @@ def suggest_tags(obs):
         if not t:
             continue
         t = re.sub(r"[^a-z0-9 \-]", "", str(t).lower()).strip()
-        if t and t not in words and len(t) <= 24:
+        junk = re.search(r"\d", t) or t.startswith(("filter", "badge", "fb-", "all ", "new arrival")) or "-" in t
+        if t and t not in words and len(t) <= 24 and not junk:
             words.append(t)
     return words[:8]
 
