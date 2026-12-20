@@ -1,0 +1,11 @@
+{
+  "updated": 0,
+  "items": [
+    {"id": "t-alexmill", "url": "https://www.alexmill.com/products/the-perfect-weekday-tote-with-taxi", "name": "", "store": "Alex Mill", "size": "", "maxPrice": 400, "tags": [], "currentPrice": null, "inStock": null, "lastChecked": null, "proposal": null, "alertedPrice": null, "createdAt": 0},
+    {"id": "t-twp-size", "url": "https://www.twpclothing.com", "name": "", "store": "TWP", "size": "2", "maxPrice": 2000, "tags": [], "currentPrice": null, "inStock": null, "lastChecked": null, "proposal": null, "alertedPrice": null, "createdAt": 0},
+    {"id": "t-jh-size", "url": "https://shop-jamiehaller.com/products/the-trap-pump-in-untamed", "name": "Jamie Haller Trap Pump (Untamed)", "store": "Jamie Haller", "size": "38.5", "maxPrice": 900, "tags": ["heels"], "currentPrice": 940, "inStock": true, "lastChecked": null, "proposal": null, "alertedPrice": null, "createdAt": 0},
+    {"id": "t-jh-badsize", "url": "https://shop-jamiehaller.com/products/the-trap-pump-in-untamed", "name": "x", "store": "Jamie Haller", "size": "99", "maxPrice": 900, "tags": [], "currentPrice": null, "inStock": null, "lastChecked": null, "proposal": null, "alertedPrice": null, "createdAt": 0},
+    {"id": "t-bloomingdales", "url": "https://www.bloomingdales.com/shop/product/p?ID=5338740", "name": "Maxi Floral Dress", "store": "Bloomingdale's", "size": "", "maxPrice": 80, "tags": [], "currentPrice": null, "inStock": null, "lastChecked": null, "proposal": null, "alertedPrice": null, "createdAt": 0},
+    {"id": "t-sephora", "url": "https://www.sephora.com/product/best-skin-ever-liquid-foundation-P517322", "name": "Foundation", "store": "Sephora", "size": "", "maxPrice": 20, "tags": [], "currentPrice": null, "inStock": null, "lastChecked": null, "proposal": null, "alertedPrice": null, "createdAt": 0}
+  ]
+}
