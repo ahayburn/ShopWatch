@@ -1,5 +1,5 @@
 {
-  "updated": 1797807366209,
+  "updated": 1797848563507,
   "items": [
     {
       "id": "jh-trap-pump",
@@ -11,12 +11,12 @@
       "tags": [],
       "currentPrice": null,
       "inStock": null,
-      "lastChecked": 1797807366209,
+      "lastChecked": 1797848563507,
       "proposal": {
         "price": 940.0,
         "inStock": true,
         "note": "First check: $940, in stock.",
-        "at": 1797807366209,
+        "at": 1797848563507,
         "tags": [
           "jamie haller",
           "shoes",
