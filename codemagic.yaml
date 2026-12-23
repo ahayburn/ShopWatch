@@ -21,6 +21,19 @@ workflows:
       - name: Add iOS platform and sync web files
         script: |
           npx cap add ios
+          python3 - <<'EOF'
+          p = "ios/App/Podfile"
+          t = open(p).read()
+          fix = (
+              "  installer.pods_project.targets.each do |target|\n"
+              "    target.build_configurations.each do |config|\n"
+              "      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'\n"
+              "    end\n"
+              "  end\n"
+          )
+          t = t.replace("assertDeploymentTarget(installer)\n", "assertDeploymentTarget(installer)\n" + fix, 1)
+          open(p, "w").write(t)
+          EOF
           sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/" ios/App/Podfile
           sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g" ios/App/App.xcodeproj/project.pbxproj
           npx cap sync ios
