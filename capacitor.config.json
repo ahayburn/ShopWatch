@@ -1,0 +1,6 @@
+{
+  "appId": "com.hayburn.shopwatch",
+  "appName": "ShopWatch",
+  "webDir": "www",
+  "ios": { "contentInset": "never" }
+}

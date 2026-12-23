@@ -1,0 +1,11 @@
+{
+  "name": "shopwatch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShopWatch - wishlist deal watcher",
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  }
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ShopWatch</title>
+<style>
+:root{--bg:#faf7f4;--card:#fff;--ink:#231f20;--mute:#8a8280;--line:#ece6e1;--acc:#b5446e;--good:#1f8a5b;--warn:#c27a12;--bad:#b3392f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 90px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
+h1{font-size:28px;margin:0;letter-spacing:-.5px}
+h1 span{color:var(--acc)}
+.sub{color:var(--mute);font-size:13px;padding:0 18px 10px}
+.icons button{background:none;border:0;font-size:22px;padding:6px 8px;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 13px;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border-radius:16px;margin:0 14px 12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;gap:12px}
+.thumb{width:78px;height:78px;border-radius:12px;background:#efe9e4 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:#c9bfb8;font-size:26px}
+.body{flex:1;min-width:0}
+.name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--mute);font-size:13px;margin-top:1px}
+.row{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
+.price{font-size:20px;font-weight:700}
+.limit{font-size:13px;color:var(--mute)}
+.badge{font-size:12px;font-weight:600;border-radius:10px;padding:2px 8px;color:#fff}
+.b-deal{background:var(--good)}.b-over{background:#a49b97}.b-out{background:var(--bad)}.b-new{background:var(--warn)}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.tag{font-size:12px;background:#f3ece7;border-radius:9px;padding:2px 8px;color:#6d6360}
+.prop{margin:0 14px 12px;background:#fff6e6;border:1px solid #f1d9a8;border-radius:16px;padding:12px}
+.prop b{display:block;margin-bottom:2px}
+.prop .note{font-size:14px;color:#5a4a2a;margin-bottom:8px}
+.btns{display:flex;gap:8px}
+button.pri,button.sec,button.dan{border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:600}
+button.pri{background:var(--acc);color:#fff}button.sec{background:#eee7e2;color:var(--ink)}button.dan{background:#fbe5e2;color:var(--bad)}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:58px;height:58px;border-radius:29px;background:var(--acc);color:#fff;border:0;font-size:32px;box-shadow:0 4px 14px rgba(181,68,110,.45)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:5}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 22px);display:none;z-index:6}
+.sheet h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:16px}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sug .chip{padding:4px 11px;font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:50px 30px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 90px);background:#231f20;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;display:none;max-width:86%}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Shop<span>Watch</span></h1>
+  <div class="icons"><button id="refresh" aria-label="Refresh">↻</button><button id="gear" aria-label="Settings">⚙︎</button></div>
+</header>
+<div class="sub" id="sub">Loading…</div>
+<div class="chips" id="chips"></div>
+<div id="proposals"></div>
+<div id="list"></div>
+<button class="fab" id="add" aria-label="Add item">+</button>
+
+<div class="sheet-bg" id="bg"></div>
+
+<div class="sheet" id="addSheet">
+  <h2>Add an item</h2>
+  <label>Product link</label>
+  <input id="fUrl" type="url" inputmode="url" placeholder="Paste the link" autocapitalize="off" autocorrect="off">
+  <label>Name (optional, the check fills it in)</label>
+  <input id="fName" placeholder="e.g. Trap Pump">
+  <div class="two">
+    <div><label>Store</label><input id="fStore" list="stores" placeholder="Store"><datalist id="stores"></datalist></div>
+    <div><label>Size or shade</label><input id="fSize" placeholder="e.g. 38.5"></div>
+  </div>
+  <label>Tell me when it is less than ($)</label>
+  <input id="fMax" type="number" inputmode="decimal" placeholder="e.g. 900">
+  <label>Tags</label>
+  <input id="fTags" placeholder="Type tags, comma separated" autocapitalize="off">
+  <div class="sug" id="tagSug"></div>
+  <div class="err" id="addErr"></div>
+  <div class="btns" style="margin-top:18px"><button class="pri" id="save" style="flex:1">Add to watch list</button><button class="sec" id="cancel">Cancel</button></div>
+</div>
+
+<div class="sheet" id="itemSheet">
+  <h2 id="iName"></h2>
+  <div class="meta" id="iMeta"></div>
+  <label>Tell me when it is less than ($)</label>
+  <input id="eMax" type="number" inputmode="decimal">
+  <label>Size or shade</label>
+  <input id="eSize">
+  <label>Tags</label>
+  <input id="eTags" autocapitalize="off">
+  <div class="sug" id="eTagSug"></div>
+  <div class="btns" style="margin-top:18px"><button class="pri" id="eSave" style="flex:1">Save</button><button class="sec" id="eOpen">Open store</button></div>
+  <div class="btns" style="margin-top:10px"><button class="dan" id="eDel" style="flex:1">Remove from list</button></div>
+</div>
+
+<div class="sheet" id="setSheet">
+  <h2>Settings</h2>
+  <label>GitHub key (lets the app save changes)</label>
+  <input id="sTok" type="password" placeholder="github_pat_…" autocapitalize="off" autocorrect="off">
+  <div class="meta" style="margin-top:8px">Create one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a>: only the ShopWatch repository, Contents: read and write. Stored on this phone only.</div>
+  <div class="err" id="setErr"></div>
+  <div class="btns" style="margin-top:16px"><button class="pri" id="sSave" style="flex:1">Save</button><button class="sec" id="sClose">Close</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const REPO = "ahayburn/ShopWatch", PATH = "items.json", BRANCH = "main";
+const API = `https://api.github.com/repos/${REPO}/contents/${PATH}`;
+const $ = id => document.getElementById(id);
+let state = {items: []}, filter = "All", editing = null, sha = null;
+
+const store = {
+  get(k){ try { return localStorage.getItem(k) } catch(e){ return null } },
+  set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }
+};
+const token = () => store.get("sw_token") || "";
+const hdr = () => Object.assign({"Accept":"application/vnd.github+json"}, token() ? {"Authorization":"Bearer "+token()} : {});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => n == null ? "—" : "$" + Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+function toast(t){ const e=$("toast"); e.textContent=t; e.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.display="none",2600) }
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+
+async function load(){
+  $("sub").textContent = "Loading…";
+  try {
+    const r = await fetch(API + "?ref=" + BRANCH + "&t=" + Date.now(), {headers: hdr(), cache:"no-store"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    sha = j.sha; state = JSON.parse(b64d(j.content)); state.items = state.items || [];
+    store.set("sw_cache", JSON.stringify(state));
+  } catch(e){
+    const c = store.get("sw_cache"); if(c) state = JSON.parse(c);
+    toast("Offline: showing the last saved list");
+  }
+  render();
+}
+
+// Merge-safe save: always re-read the latest file, apply the change to it, write it back.
+async function mutate(fn, msg){
+  if(!token()){ toast("Add your GitHub key in Settings first"); openSheet("setSheet"); return false }
+  for(let attempt=0; attempt<4; attempt++){
+    const r = await fetch(API + "?ref=" + BRANCH + "&t=" + Date.now(), {headers: hdr(), cache:"no-store"});
+    if(!r.ok){ toast("Could not read the list (" + r.status + ")"); return false }
+    const j = await r.json();
+    const data = JSON.parse(b64d(j.content)); data.items = data.items || [];
+    fn(data); data.updated = Date.now();
+    const w = await fetch(API, {method:"PUT", headers: Object.assign({"Content-Type":"application/json"}, hdr()),
+      body: JSON.stringify({message: "ShopWatch app: " + msg, content: b64e(JSON.stringify(data,null,2)+"\n"), sha: j.sha, branch: BRANCH})});
+    if(w.ok){ const o = await w.json(); sha = o.content.sha; state = data; store.set("sw_cache", JSON.stringify(state)); render(); return true }
+    if(w.status === 401 || w.status === 403){ toast("The GitHub key was refused. Check Settings."); return false }
+    // 409/422 = someone else saved first: loop and re-apply on the newest file
+  }
+  toast("Could not save, try again"); return false;
+}
+
+function status(it){
+  if(it.checker === "blocked" && it.currentPrice == null) return ["Checking…","b-new"];
+  if(it.currentPrice == null) return ["New","b-new"];
+  if(it.inStock === false) return ["Sold out","b-out"];
+  if(it.maxPrice != null && it.currentPrice < it.maxPrice) return ["DEAL","b-deal"];
+  return ["Over limit","b-over"];
+}
+function allTags(){ const s = new Set(); state.items.forEach(i => (i.tags||[]).forEach(t => s.add(t))); return [...s].sort() }
+
+function render(){
+  const items = state.items;
+  const t = items.length;
+  const deals = items.filter(i => status(i)[0] === "DEAL").length;
+  $("sub").textContent = t ? `${t} watched · ${deals} deal${deals===1?"":"s"} now` : "Nothing watched yet";
+  const tags = allTags();
+  $("chips").innerHTML = ["All","Deals", ...tags].map(c => `<button class="chip ${c===filter?"on":""}" data-f="${esc(c)}">${esc(c)}</button>`).join("");
+  $("chips").onclick = e => { const f = e.target.dataset.f; if(f){ filter = f; render() } };
+  $("stores").innerHTML = [...new Set(items.map(i => i.store).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join("");
+
+  const props = items.filter(i => i.proposal);
+  $("proposals").innerHTML = props.map(i => {
+    const p = i.proposal;
+    return `<div class="prop"><b>${esc(i.name || p.name || i.store || "New item")}</b>
+      <div class="note">${esc(p.note)}${p.tags && !(i.tags||[]).length ? " Suggested tags: " + esc(p.tags.join(", ")) + "." : ""}</div>
+      <div class="btns"><button class="pri" data-ap="${esc(i.id)}">Approve</button><button class="sec" data-di="${esc(i.id)}">Dismiss</button></div></div>`;
+  }).join("");
+
+  let list = items;
+  if(filter === "Deals") list = items.filter(i => status(i)[0] === "DEAL");
+  else if(filter !== "All") list = items.filter(i => (i.tags||[]).includes(filter));
+  $("list").innerHTML = list.length ? list.map(i => {
+    const [lab, cls] = status(i);
+    const th = i.image ? `style="background-image:url('${esc(i.image)}')"` : "";
+    return `<div class="card" data-id="${esc(i.id)}"><div class="thumb" ${th}>${i.image ? "" : "🛍"}</div>
+      <div class="body"><div class="name">${esc(i.name || "Waiting for first check…")}</div>
+      <div class="meta">${esc(i.store || "")}${i.size ? " · " + esc(i.size) : ""}</div>
+      <div class="row"><span class="price">${money(i.currentPrice)}</span><span class="limit">limit under ${money(i.maxPrice)}</span><span class="badge ${cls}">${lab}</span></div>
+      ${(i.tags||[]).length ? `<div class="tags">${i.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}</div></div>`;
+  }).join("") : `<div class="empty">${items.length ? "Nothing under this filter." : "Tap + and paste a product link to start."}</div>`;
+}
+
+$("proposals").onclick = async e => {
+  const ap = e.target.dataset.ap, di = e.target.dataset.di, id = ap || di; if(!id) return;
+  e.target.disabled = true;
+  const ok = await mutate(d => {
+    const it = d.items.find(x => x.id === id); if(!it || !it.proposal) return;
+    const p = it.proposal;
+    if(ap){
+      it.currentPrice = p.price; it.inStock = p.inStock;
+      if(!it.name && p.name) it.name = p.name;
+      if(!(it.tags||[]).length && p.tags) it.tags = p.tags;
+      if(!it.image && p.image) it.image = p.image;
+      it.dismissed = null;
+    } else it.dismissed = {price: p.price, inStock: p.inStock};
+    it.proposal = null;
+  }, ap ? "approved a change" : "dismissed a change");
+  if(!ok) e.target.disabled = false;
+};
+
+function openSheet(id){ $("bg").style.display="block"; $(id).style.display="block" }
+function closeSheets(){ $("bg").style.display="none"; ["addSheet","itemSheet","setSheet"].forEach(s => $(s).style.display="none") }
+$("bg").onclick = closeSheets; $("cancel").onclick = closeSheets; $("sClose").onclick = closeSheets;
+$("refresh").onclick = () => load();
+$("gear").onclick = () => { $("sTok").value = token(); openSheet("setSheet") };
+$("sSave").onclick = async () => {
+  const v = $("sTok").value.trim(); store.set("sw_token", v); $("setErr").textContent = "";
+  if(v){ const r = await fetch("https://api.github.com/repos/"+REPO, {headers: hdr()}); const j = r.ok ? await r.json() : {};
+    if(!r.ok || !(j.permissions && j.permissions.push)){ $("setErr").textContent = "That key cannot save to ShopWatch. Check it has Contents: read and write on this repo."; return } }
+  closeSheets(); toast("Saved"); load();
+};
+
+function tagSuggest(inputEl, boxEl){
+  const have = inputEl.value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  boxEl.innerHTML = allTags().filter(t => !have.includes(t)).slice(0,14).map(t => `<button class="chip" data-t="${esc(t)}">+ ${esc(t)}</button>`).join("");
+  boxEl.onclick = e => { const t = e.target.dataset.t; if(!t) return;
+    inputEl.value = (inputEl.value.trim().replace(/,$/,"") + (inputEl.value.trim() ? ", " : "") + t); tagSuggest(inputEl, boxEl) };
+}
+const parseTags = s => [...new Set(s.split(",").map(x => x.trim().toLowerCase()).filter(Boolean))];
+
+$("add").onclick = () => { ["fUrl","fName","fStore","fSize","fMax","fTags"].forEach(i => $(i).value=""); $("addErr").textContent="";
+  tagSuggest($("fTags"), $("tagSug")); openSheet("addSheet") };
+$("fUrl").oninput = () => { // fill store from the link's domain when we have not got one yet
+  if($("fStore").value) return;
+  try { const h = new URL($("fUrl").value).hostname.replace(/^www\./,"");
+    const known = state.items.find(i => { try { return new URL(i.url).hostname.replace(/^www\./,"") === h } catch(e){ return false } });
+    if(known) $("fStore").value = known.store } catch(e){}
+};
+$("fTags").oninput = () => tagSuggest($("fTags"), $("tagSug"));
+$("save").onclick = async () => {
+  const url = $("fUrl").value.trim(), max = parseFloat($("fMax").value);
+  if(!/^https?:\/\//i.test(url)){ $("addErr").textContent = "Paste the full product link (starts with https://)"; return }
+  if(!(max > 0)){ $("addErr").textContent = "Enter the price it must be under"; return }
+  let store_ = $("fStore").value.trim();
+  if(!store_){ try { store_ = new URL(url).hostname.replace(/^www\./,"").split(".")[0] } catch(e){} }
+  const it = {id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,5), url, name: $("fName").value.trim(), store: store_,
+    size: $("fSize").value.trim(), maxPrice: max, tags: parseTags($("fTags").value), currentPrice: null, inStock: null,
+    lastChecked: null, proposal: null, alertedPrice: null, createdAt: Date.now()};
+  $("save").disabled = true;
+  const ok = await mutate(d => d.items.push(it), "added an item");
+  $("save").disabled = false;
+  if(ok){ closeSheets(); toast("Added. It is checked a few times a day.") }
+};
+
+$("list").onclick = e => { const c = e.target.closest(".card"); if(!c) return;
+  editing = state.items.find(i => i.id === c.dataset.id); if(!editing) return;
+  $("iName").textContent = editing.name || "New item";
+  $("iMeta").textContent = [editing.store, editing.lastChecked ? "checked " + new Date(editing.lastChecked).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "not checked yet"].filter(Boolean).join(" · ");
+  $("eMax").value = editing.maxPrice ?? ""; $("eSize").value = editing.size || ""; $("eTags").value = (editing.tags||[]).join(", ");
+  $("eDel").textContent = "Remove from list"; $("eDel").dataset.sure = "";
+  tagSuggest($("eTags"), $("eTagSug")); openSheet("itemSheet") };
+$("eTags").oninput = () => tagSuggest($("eTags"), $("eTagSug"));
+$("eOpen").onclick = () => { if(editing) window.open(editing.url, "_blank") };
+$("eSave").onclick = async () => {
+  const id = editing.id, max = parseFloat($("eMax").value), size = $("eSize").value.trim(), tags = parseTags($("eTags").value);
+  if(!(max > 0)){ toast("Enter a price limit"); return }
+  const sizeChanged = size !== (editing.size || "");
+  const ok = await mutate(d => { const it = d.items.find(x => x.id === id); if(!it) return;
+    it.maxPrice = max; it.size = size; it.tags = tags; it.alertedPrice = null;
+    if(sizeChanged){ it.currentPrice = null; it.inStock = null; it.proposal = null; it.dismissed = null } }, "edited an item");
+  if(ok) closeSheets();
+};
+$("eDel").onclick = async () => {
+  if($("eDel").dataset.sure !== "1"){ $("eDel").dataset.sure = "1"; $("eDel").textContent = "Tap again to remove"; return }
+  const id = editing.id;
+  const ok = await mutate(d => { d.items = d.items.filter(x => x.id !== id) }, "removed an item");
+  if(ok) closeSheets();
+};
+
+load();
+</script>
+</body>
+</html>

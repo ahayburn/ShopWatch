@@ -1,0 +1,47 @@
+workflows:
+  ios-testflight:
+    name: ShopWatch iOS to TestFlight
+    max_build_duration: 40
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: LoopPrevisKey
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.hayburn.shopwatch
+      vars:
+        BUNDLE_ID: com.hayburn.shopwatch
+        APP_STORE_APPLE_ID: "SET_ME"   # numeric Apple ID of the ShopWatch app record in App Store Connect
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install web dependencies
+        script: npm install
+      - name: Add iOS platform and sync web files
+        script: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Make the app full screen and portrait
+        script: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :UIStatusBarHidden bool true" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Set build number
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          cd ios/App
+          agvtool new-version -all $((LATEST + 1))
+      - name: Build ipa
+        script: |
+          xcode-project build-ipa \
+            --workspace ios/App/App.xcworkspace \
+            --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

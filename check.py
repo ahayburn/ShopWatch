@@ -70,7 +70,15 @@ def read_item(item):
         "ok": True, "price": price, "inStock": in_stock,
         "title": p.get("title"), "vendor": p.get("vendor"),
         "type": p.get("type"), "tags": p.get("tags") or [],
+        "image": _img(p.get("featured_image") or (p.get("images") or [None])[0]),
     }
+
+
+def _img(u):
+    if not u:
+        return None
+    u = str(u)
+    return "https:" + u if u.startswith("//") else u
 
 
 def suggest_tags(obs):
@@ -113,6 +121,11 @@ def apply():
         price, stock = o["price"], o["inStock"]
         changed = (it.get("currentPrice") is None or it.get("currentPrice") != price
                    or it.get("inStock") != stock)
+        dis = it.get("dismissed")
+        if dis and dis.get("price") == price and dis.get("inStock") == stock:
+            changed = False    # Megan already said no to exactly this
+        elif dis:
+            it["dismissed"] = None
         if changed:
             note = _note(it, price, stock)
             prop = {"price": price, "inStock": stock, "note": note, "at": now}
@@ -120,9 +133,13 @@ def apply():
                 prop["name"] = o["title"]
             if not it.get("tags"):
                 prop["tags"] = suggest_tags(o)
+            if o.get("image") and not it.get("image"):
+                prop["image"] = o["image"]
             it["proposal"] = prop
         else:
             it["proposal"] = None
+        if o.get("image") and not it.get("image"):
+            it["image"] = o["image"]
         if (stock and it.get("maxPrice") is not None and price < it["maxPrice"]
                 and it.get("alertedPrice") != price):
             it["alertedPrice"] = price
