@@ -21,6 +21,20 @@ workflows:
       - name: Add iOS platform and sync web files
         script: |
           npx cap add ios
+          python3 - <<'EOF'
+          p = "ios/App/Podfile"
+          t = open(p).read()
+          fix = (
+              "  installer.pods_project.targets.each do |target|\n"
+              "    target.build_configurations.each do |config|\n"
+              "      config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'\n"
+              "      config.build_settings['CODE_SIGNING_REQUIRED'] = 'NO'\n"
+              "    end\n"
+              "  end\n"
+          )
+          t = t.replace("assertDeploymentTarget(installer)\n", "assertDeploymentTarget(installer)\n" + fix, 1)
+          open(p, "w").write(t)
+          EOF
           npx cap sync ios
       - name: Make the app full screen and portrait
         script: |
@@ -38,7 +52,14 @@ workflows:
         script: |
           xcode-project build-ipa \
             --workspace ios/App/App.xcworkspace \
-            --scheme App
+            --scheme App || {
+            echo "=== DIAGNOSTIC: real xcodebuild errors ==="
+            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+              -archivePath /tmp/diag.xcarchive archive DEVELOPMENT_TEAM=VP6J77NG3H \
+              CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=Apple Distribution" 2>&1 \
+              | grep -E "error:|warning: .*(sign|profile)|BUILD FAILED|ARCHIVE FAILED|requires|does not support" | head -40
+            exit 1
+          }
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
