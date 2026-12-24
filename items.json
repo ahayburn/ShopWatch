@@ -1,5 +1,5 @@
 {
-  "updated": 1798128954551,
+  "updated": 1798129001591,
   "items": [
     {
       "id": "jh-trap-pump",
@@ -25,6 +25,21 @@
       "checker": "github",
       "image": "https://cdn.shopify.com/s/files/1/0837/0349/7004/files/01_17_26_Flats_260.webp?v=1790622481",
       "dismissed": null
+    },
+    {
+      "id": "imy1rkwsfv9f",
+      "url": "https://www.homedepot.com/p/LG-36-in-28-cu-ft-3-Door-French-Door-Refrigerator-w-Ice-and-Water-Dispenser-and-Craft-Ice-in-PrintProof-Stainless-Steel-LHFS28XBS/325158253",
+      "name": "fridge.",
+      "store": "Home Depot",
+      "size": "",
+      "maxPrice": 2000,
+      "tags": [],
+      "currentPrice": null,
+      "inStock": null,
+      "lastChecked": null,
+      "proposal": null,
+      "alertedPrice": null,
+      "createdAt": 1798129000960
     }
   ]
 }
