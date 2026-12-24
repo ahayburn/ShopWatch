@@ -12,7 +12,7 @@ workflows:
       vars:
         BUNDLE_ID: com.hayburn.shopwatch
         APP_STORE_APPLE_ID: "6850920555"
-      node: 20
+      node: 22
       xcode: latest
       cocoapods: default
     scripts:
@@ -20,7 +20,7 @@ workflows:
         script: npm install
       - name: Add iOS platform and sync web files
         script: |
-          npx cap add ios
+          npx cap add ios --packagemanager CocoaPods
           npx cap sync ios
       - name: Make the app full screen and portrait
         script: |
