@@ -1,5 +1,5 @@
 {
-  "updated": 1798149367667,
+  "updated": 1798156412153,
   "items": [
     {
       "id": "jh-trap-pump",
@@ -32,7 +32,7 @@
       "name": "fridge.",
       "store": "Home Depot",
       "size": "",
-      "maxPrice": 2000,
+      "maxPrice": 1900,
       "tags": [
         "home",
         "kitchen",
