@@ -1,5 +1,5 @@
 {
-  "updated": 1798129095732,
+  "updated": 1798129260865,
   "items": [
     {
       "id": "jh-trap-pump",
@@ -38,12 +38,14 @@
         "kitchen",
         "fridge"
       ],
-      "currentPrice": null,
-      "inStock": null,
-      "lastChecked": null,
+      "currentPrice": 2099,
+      "inStock": true,
+      "lastChecked": 1798129260865,
       "proposal": null,
       "alertedPrice": null,
-      "createdAt": 1798129000960
+      "createdAt": 1798129000960,
+      "checker": "blocked",
+      "image": "https://images.thdstatic.com/productImages/239f6aa5-23ac-454f-950b-44a0f67a5125/svn/printproof-stainless-steel-lg-french-door-refrigerators-lhfs28xbs-64_1000.jpg"
     }
   ]
 }
